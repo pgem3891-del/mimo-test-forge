@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mimo Test Forge - AI Test Case Generator</title>
+    <style>
+        :root {
+            --primary: #2ecc71;
+            --primary-dark: #27ae60;
+            --primary-light: #a9dfbf;
+            --secondary: #2c3e50;
+            --accent: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --text: #34495e;
+            --text-light: #7f8c8d;
+            --bg: #f8f9fa;
+            --white: #ffffff;
+            --border: #dfe6e9;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .nav {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            opacity: 0.9;
+            transition: opacity 0.2s;
+            font-weight: 500;
+        }
+
+        .nav a:hover {
+            opacity: 1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .split-pane {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            height: calc(100vh - 200px);
+        }
+
+        .panel {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            background: var(--secondary);
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .panel-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--light);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #219653;
+        }
+
+        .btn-icon {
+            padding: 0.5rem;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .panel-content {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .code-input {
+            flex: 1;
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: none;
+            background: #f8f9fa;
+            color: var(--text);
+        }
+
+        .code-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.1);
+        }
+
+        .code-input::placeholder {
+            color: var(--text-light);
+        }
+
+        .stats-bar {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .stat-card {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .stat-card.success .stat-value {
+            color: var(--success);
+        }
+
+        .stat-card.warning .stat-value {
+            color: var(--warning);
+        }
+
+        .stat-card.danger .stat-value {
+            color: var(--danger);
+        }
+
+        .stat-card.accent .stat-value {
+            color: var(--accent);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--light);
+            border-radius: 4px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .coverage-stats {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .coverage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .coverage-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .coverage-percentage {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .coverage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .coverage-item {
+            background: var(--light);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .coverage-type {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .coverage-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .test-output {
+            background: #f8f9fa;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            height: 100%;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .test-header {
+            color: var(--primary);
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .test-success {
+            color: var(--success);
+        }
+
+        .test-warning {
+            color: var(--warning);
+        }
+
+        .test-info {
+            color: var(--accent);
+        }
+
+        .test-case {
+            background: white;
+            border-left: 4px solid var(--primary);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .test-case-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .test-case-title {
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .test-case-status {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-pass {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        .test-case-description {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .test-case-code {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-size: 13px;
+            overflow-x: auto;
+        }
+
+        .language-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .lang-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .lang-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .lang-btn:hover:not(.active) {
+            background: var(--light);
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .divider {
+            width: 1px;
+            background: var(--border);
+            margin: 0 0.5rem;
+        }
+
+        .resizer {
+            width: 6px;
+            background: var(--border);
+            cursor: col-resize;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .resizer:hover {
+            background: var(--primary);
+        }
+
+        .resizer::after {
+            content: '⋮';
+            color: var(--text-light);
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-light);
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 0.5rem;
+            color: var(--secondary);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--secondary);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            background: var(--success);
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1024px) {
+            .split-pane {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            
+            .panel {
+                height: 500px;
+            }
+            
+            .nav {
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">TF</div>
+                <h1>Mimo Test Forge</h1>
+            </div>
+            <nav class="nav">
+                <a href="#" class="active">Generate</a>
+                <a href="#">Templates</a>
+                <a href="#">History</a>
+                <a href="#">Settings</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-value" id="totalTests">0</div>
+                <div class="stat-label">Total Tests Generated</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="testsProgress" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-value" id="passRate">0%</div>
+                <div class="stat-label">Pass Rate</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="passProgress" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-value" id="coverage">0%</div>
+                <div class="stat-label">Code Coverage</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="coverageProgress" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="stat-card accent">
+                <div class="stat-value" id="edgeCases">0</div>
+                <div class="stat-label">Edge Cases Found</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="edgeProgress" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="split-pane">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>📝</span> Code Input
+                    </div>
+                    <div class="panel-actions">
+                        <button class="btn btn-secondary btn-icon" title="Paste">
+                            <span>📋</span>
+                        </button>
+                        <button class="btn btn-secondary btn-icon" title="Clear">
+                            <span>🗑️</span>
+                        </button>
+                        <button class="btn btn-secondary btn-icon" title="Format">
+                            <span>✨</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div class="language-selector">
+                        <button class="lang-btn active" data-lang="javascript">JavaScript</button>
+                        <button class="lang-btn" data-lang="python">Python</button>
+                        <button class="lang-btn" data-lang="typescript">TypeScript</button>
+                        <button class="lang-btn" data-lang="java">Java</button>
+                        <button class="lang-btn" data-lang="csharp">C#</button>
+                    </div>
+                    <div class="toolbar">
+                        <button class="btn btn-primary" id="generateBtn">
+                            <span>⚡</span> Generate Tests
+                        </button>
+                        <button class="btn btn-secondary" id="analyzeBtn">
+                            <span>🔍</span> Analyze Code
+                        </button>
+                        <button class="btn btn-secondary" id="importBtn">
+                            <span>📂</span> Import File
+                        </button>
+                        <div class="divider"></div>
+                        <button class="btn btn-secondary" id="exampleBtn">
+                            <span>💡</span> Load Example
+                        </button>
+                    </div>
+                    <textarea class="code-input" id="codeInput" placeholder="// Paste your code here or load an example to get started
+
+function calculateTotal(items) {
+    return items.reduce((sum, item) => {
+        return sum + (item.price * item.quantity);
+    }, 0);
+}
+
+// Example usage:
+const cart = [
+    { name: 'Item 1', price: 10, quantity: 2 },
+    { name: 'Item 2', price: 20, quantity: 1 }
+];
+
+console.log('Total:', calculateTotal(cart));"></textarea>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>🧪</span> Generated Tests
+                    </div>
+                    <div class="panel-actions">
+                        <button class="btn btn-secondary" id="copyBtn">
+                            <span>📋</span> Copy
+                        </button>
+                        <button class="btn btn-success" id="downloadBtn">
+                            <span>💾</span> Download
+                        </button>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div class="coverage-stats">
+                        <div class="coverage-header">
+                            <span class="coverage-title">Test Coverage Analysis</span>
+                            <span class="coverage-percentage" id="coverageValue">0%</span>
+                        </div>
+                        <div class="coverage-grid">
+                            <div class="coverage-item">
+                                <div class="coverage-type">Statements</div>
+                                <div class="coverage-value" id="statementsCoverage">0%</div>
+                            </div>
+                            <div class="coverage-item">
+                                <div class="coverage-type">Branches</div>
+                                <div class="coverage-value" id="branchesCoverage">0%</div>
+                            </div>
+                            <div class="coverage-item">
+                                <div class="coverage-type">Functions</div>
+                                <div class="coverage-value" id="functionsCoverage">0%</div>
+                            </div>
+                            <div class="coverage-item">
+                                <div class="coverage-type">Lines</div>
+                                <div class="coverage-value" id="linesCoverage">0%</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="test-output" id="testOutput">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🔬</div>
+                            <h3>No Tests Generated Yet</h3>
+                            <p>Enter code on the left and click "Generate Tests" to create AI-powered test cases</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="toast" id="toast">
+        <span id="toastMessage">Action completed successfully</span>
+    </div>
+
+    <script>
+        // App State
+        const state = {
+            currentLanguage: 'javascript',
+            isGenerating: false,
+            stats: {
+                totalTests: 0,
+                passRate: 0,
+                coverage: 0,
+                edgeCases: 0
+            }
+        };
+
+        // DOM Elements
+        const elements = {
+            codeInput: document.getElementById('codeInput'),
+            testOutput: document.getElementById('testOutput'),
+            generateBtn: document.getElementById('generateBtn'),
+            analyzeBtn: document.getElementById('analyzeBtn'),
+            importBtn: document.getElementById('importBtn'),
+            exampleBtn: document.getElementById('exampleBtn'),
+            copyBtn: document.getElementById('copyBtn'),
+            downloadBtn: document.getElementById('downloadBtn'),
+            toast: document.getElementById('toast'),
+            toastMessage: document.getElementById('toastMessage'),
+            langBtns: document.querySelectorAll('.lang-btn')
+        };
+
+        // Example code for different languages
+        const examples = {
+            javascript: `// Shopping cart calculator
+function calculateTotal(items) {
+    if (!Array.isArray(items)) {
+        throw new Error('Items must be an array');
+    }
+    
+    return items.reduce((sum, item) => {
+        if (!item.price || !item.quantity) {
+            return sum;
+        }
+        return sum + (item.price * item.quantity);
+    }, 0);
+}
+
+function applyDiscount(total, discountCode) {
+    const discounts = {
+        'SAVE10': 0.10,
+        'SAVE20': 0.20,
+        'VIP50': 0.50
+    };
+    
+    const discount = discounts[discountCode] || 0;
+    return total * (1 - discount);
+}
+
+// Edge cases to test:
+// 1. Empty array
+// 2. Invalid input (not array)
+// 3. Items missing price/quantity
+// 4. Discount codes (valid and invalid)
+// 5. Very large numbers
+// 6. Negative values`,
+            
+            python: `# User authentication system
+class UserAuth:
+    def __init__(self):
+        self.users = {}
+        self.sessions = {}
+    
+    def register(self, username, password, email):
+        if not username or not password:
+            raise ValueError("Username and password required")
+        
+        if username in self.users:
+            raise ValueError("User already exists")
+        
+        # Hash password (simplified)
+        hashed_pw = self._hash_password(password)
+        self.users[username] = {
+            'password': hashed_pw,
+            'email': email,
+            'created_at': self._get_timestamp()
+        }
+        
+        return True
+    
+    def login(self, username, password):
+        if username not in self.users:
+            return False
+        
+        hashed_pw = self._hash_password(password)
+        if self.users[username]['password'] == hashed_pw:
+            session_id = self._generate_session()
+            self.sessions[session_id] = username
+            return session_id
+        
+        return False
+    
+    def _hash_password(self, password):
+        return f"hashed_{password}"
+    
+    def _get_timestamp(self):
+        return "2024-01-01T00:00:00Z"
+    
+    def _generate_session(self):
+        import random
+        return f"session_{random.randint(1000, 9999)}"`,
+            
+            typescript: `// Event emitter with TypeScript
+interface EventMap {
+    [key: string]: any;
+}
+
+type EventCallback<T> = (data: T) => void;
+
+class TypedEventEmitter<TEvents extends EventMap> {
+    private listeners: Map<keyof TEvents, EventCallback<any>[]> = new Map();
+    
+    on<K extends keyof TEvents>(
+        event: K, 
+        callback: EventCallback<TEvents[K]>
+    ): void {
+        if (!this.listeners.has(event)) {
+            this.listeners.set(event, []);
+        }
+        this.listeners.get(event)!.push(callback);
+    }
+    
+    emit<K extends keyof TEvents>(event: K, data: TEvents[K]): void {
+        const callbacks = this.listeners.get(event);
+        if (callbacks) {
+            callbacks.forEach(callback => callback(data));
+        }
+    }
+    
+    off<K extends keyof TEvents>(
+        event: K, 
+        callback: EventCallback<TEvents[K]>
+    ): void {
+        const callbacks = this.listeners.get(event);
+        if (callbacks) {
+            const index = callbacks.indexOf(callback);
+            if (index > -1) {
+                callbacks.splice(index, 1);
+            }
+        }
+    }
+}
+
+// Usage
+interface AppEvents {
+    'user:login': { userId: string; timestamp: Date };
+    'user:logout': { userId: string };
+    'data:update': { payload: any };
+}
+
+const emitter = new TypedEventEmitter<AppEvents>();`,
+            
+            java: `// Calculator with error handling
+public class Calculator {
+    private double memory = 0;
+    
+    public double add(double a, double b) {
+        return a + b;
+    }
+    
+    public double subtract(double a, double b) {
+        return a - b;
+    }
+    
+    public double multiply(double a, double b) {
+        return a * b;
+    }
+    
+    public double divide(double a, double b) {
+        if (b == 0) {
+            throw new ArithmeticException("Cannot divide by zero");
+        }
+        return a / b;
+    }
+    
+    public double squareRoot(double a) {
+        if (a < 0) {
+            throw new ArithmeticException("Cannot calculate square root of negative number");
+        }
+        return Math.sqrt(a);
+    }
+    
+    public void storeInMemory(double value) {
+        this.memory = value;
+    }
+    
+    public double recallMemory() {
+        return this.memory;
+    }
+    
+    public void clearMemory() {
+        this.memory = 0;
+    }
+}`,
+            
+            csharp: `// Data validation service
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+
+public class DataValidator
+{
+    private readonly Dictionary<string, string> _validationRules;
+    
+    public DataValidator()
+    {
+        _validationRules = new Dictionary<string, string>
+        {
+            { "email", @"^[^@]+@[^@]+\.[^@]+$" },
+            { "phone", @"^\d{10}$" },
+            { "zipCode", @"^\d{5}(-\d{4})?$" }
+        };
+    }
+    
+    public ValidationResult Validate(string data, string ruleName)
+    {
+        if (string.IsNullOrEmpty(data))
+        {
+            return new ValidationResult(false, "Data cannot be empty");
+        }
+        
+        if (!_validationRules.ContainsKey(ruleName))
+        {
+            return new ValidationResult(false, $"Unknown rule: {ruleName}");
+        }
+        
+        var pattern = _validationRules[ruleName];
+        var isValid = Regex.IsMatch(data, pattern);
+        
+        return new ValidationResult(isValid, 
+            isValid ? "Validation successful" : $"Invalid format for {ruleName}");
+    }
+    
+    public bool ValidateRange(int value, int min, int max)
+    {
+        return value >= min && value <= max;
+    }
+}
+
+public class ValidationResult
+{
+    public bool IsValid { get; }
+    public string Message { get; }
+    
+    public ValidationResult(bool isValid, string message)
+    {
+        IsValid = isValid;
+        Message = message;
+    }
+}`
+        };
+
+        // Generate test cases using AI (simulated)
+        function generateTests(code, language) {
+            const testCases = [];
+            
+            // Extract function/class names from code
+            const functionMatches = code.match(/function\s+(\w+)|def\s+(\w+)|public\s+\w+\s+(\w+)\s*\(|(\w+)\s*\(/g) || [];
+            const classMatches = code.match(/class\s+(\w+)/g) || [];
+            
+            // Generate tests based on code patterns
+            if (code.includes('reduce') || code.includes('sum')) {
+                testCases.push({
+                    title: 'Test: Empty array handling',
+                    description: 'Verify calculator handles empty input gracefully',
+                    code: `test('should return 0 for empty array', () => {
+    expect(calculateTotal([])).toBe(0);
+});`,
+                    status: 'pass'
+                });
+                
+                testCases.push({
+                    title: 'Test: Normal calculation',
+                    description: 'Verify standard price calculation works correctly',
+                    code: `test('should calculate total correctly', () => {
+    const items = [
+        { price: 10, quantity: 2 },
+        { price: 20, quantity: 1 }
+    ];
+    expect(calculateTotal(items)).toBe(40);
+});`,
+                    status: 'pass'
+                });
+                
+                testCases.push({
+                    title: 'Test: Missing properties',
+                    description: 'Verify handling of items missing price or quantity',
+                    code: `test('should handle missing properties', () => {
+    const items = [
+        { price: 10 },  // missing quantity
+        { quantity: 2 } // missing price
+    ];
+    expect(calculateTotal(items)).toBe(0);
+});`,
+                    status: 'pass'
+                });
+            }
+            
+            if (code.includes('discount') || code.includes('Discount')) {
+                testCases.push({
+                    title: 'Test: Valid discount code',
+                    description: 'Verify discount codes apply correctly',
+                    code: `test('should apply 10% discount', () => {
+    expect(applyDiscount(100, 'SAVE10')).toBe(90);
+});`,
+                    status: 'pass'
+                });
+                
+                testCases.push({
+                    title: 'Test: Invalid discount code',
+                    description: 'Verify invalid codes don\'t change the total',
+                    code: `test('should return original total for invalid code', () => {
+    expect(applyDiscount(100, 'INVALID')).toBe(100);
+});`,
+                    status: 'pass'
+                });
+            }
+            
+            if (code.includes('register') || code.includes('Register')) {
+                testCases.push({
+                    title: 'Test: User registration',
+                    description: 'Verify successful user registration',
+                    code: `test('should register new user successfully', () => {
+    const result = auth.register('testuser', 'password123', 'test@email.com');
+    expect(result).toBe(true);
+});`,
+                    status: 'pass'
+                });
+                
+                testCases.push({
+                    title: 'Test: Duplicate user',
+                    description: 'Verify duplicate registration is rejected',
+                    code: `test('should throw error for existing user', () => {
+    auth.register('existing', 'pass', 'e@e.com');
+    expect(() => {
+        auth.register('existing', 'pass2', 'e2@e.com');
+    }).toThrow('User already exists');
+});`,
+                    status: 'pass'
+                });
+            }
+            
+            if (code.includes('divide') || code.includes('Divide')) {
+                testCases.push({
+                    title: 'Test: Division by zero',
+                    description: 'Verify proper error handling for division by zero',
+                    code: `test('should throw error for division by zero', () => {
+    expect(() => calculator.divide(10, 0))
+        .toThrow('Cannot divide by zero');
+});`,
+                    status: 'pass'
+                });
+            }
+            
+            if (code.includes('email') || code.includes('Email')) {
+                testCases.push({
+                    title: 'Test: Email validation',
+                    description: 'Verify email format validation',
+                    code: `test('should validate correct email format', () => {
+    const result = validator.Validate('test@example.com', 'email');
+    expect(result.IsValid).toBe(true);
+});`,
+                    status: 'pass'
+                });
+            }
+            
+            // Add edge case tests
+            testCases.push({
+                title: 'Test: Null/undefined input',
+                description: 'Verify handling of null and undefined inputs',
+                code: `test('should handle null input', () => {
+    expect(() => functionUnderTest(null)).not.toThrow();
+});`,
+                status: 'warning'
+            });
+            
+            testCases.push({
+                title: 'Test: Large number handling',
+                description: 'Verify calculation with very large numbers',
+                code: `test('should handle large numbers', () => {
+    const result = functionUnderTest(999999999, 999999999);
+    expect(result).toBeGreaterThan(0);
+});`,
+                status: 'warning'
+            });
+            
+            // If no specific tests generated, add generic ones
+            if (testCases.length === 0) {
+                testCases.push({
+                    title: 'Test: Function exists',
+                    description: 'Verify main function is defined',
+                    code: `test('should have main function defined', () => {
+    expect(typeof mainFunction).toBe('function');
+});`,
+                    status: 'pass'
+                });
+                
+                testCases.push({
+                    title: 'Test: Basic functionality',
+                    description: 'Verify basic code execution',
+                    code: `test('should execute without errors', () => {
+    expect(() => mainFunction()).not.toThrow();
+});`,
+                    status: 'pass'
+                });
+            }
+            
+            return testCases;
+        }
+
+        // Update statistics display
+        function updateStats() {
+            document.getElementById('totalTests').textContent = state.stats.totalTests;
+            document.getElementById('passRate').textContent = state.stats.passRate + '%';
+            document.getElementById('coverage').textContent = state.stats.coverage + '%';
+            document.getElementById('edgeCases').textContent = state.stats.edgeCases;
+            
+            // Update progress bars
+            document.getElementById('testsProgress').style.width = Math.min(state.stats.totalTests * 10, 100) + '%';
+            document.getElementById('passProgress').style.width = state.stats.passRate + '%';
+            document.getElementById('coverageProgress').style.width = state.stats.coverage + '%';
+            document.getElementById('edgeProgress').style.width = Math.min(state.stats.edgeCases * 20, 100) + '%';
+            
+            // Update coverage stats
+            document.getElementById('coverageValue').textContent = state.stats.coverage + '%';
+            document.getElementById('statementsCoverage').textContent = state.stats.coverage + '%';
+            document.getElementById('branchesCoverage').textContent = Math.max(0, state.stats.coverage - 10) + '%';
+            document.getElementById('functionsCoverage').textContent = Math.min(100, state.stats.coverage + 5) + '%';
+            document.getElementById('linesCoverage').textContent = state.stats.coverage + '%';
+        }
+
+        // Display generated tests
+        function displayTests(testCases) {
+            let html = '';
+            
+            // Summary header
+            const passedCount = testCases.filter(t => t.status === 'pass').length;
+            const warningCount = testCases.filter(t => t.status === 'warning').length;
+            
+            html += `<div class="test-header">✅ Generated ${testCases.length} test cases (${passedCount} ready, ${warningCount} need review)</div>`;
+            
+            testCases.forEach((test, index) => {
+                const statusClass = test.status === 'pass' ? 'status-pass' : 'status-warning';
+                const statusText = test.status === 'pass' ? 'Ready' : 'Review';
+                
+                html += `
+                    <div class="test-case">
+                        <div class="test-case-header">
+                            <div class="test-case-title">${index + 1}. ${test.title}</div>
+                            <div class="test-case-status ${statusClass}">${statusText}</div>
+                        </div>
+                        <div class="test-case-description">${test.description}</div>
+                        <div class="test-case-code">${escapeHtml(test.code)}</div>
+                    </div>
+                `;
+            });
+            
+            elements.testOutput.innerHTML = html;
+            
+            // Update stats
+            state.stats.totalTests = testCases.length;
+            state.stats.passRate = Math.round((passedCount / testCases.length) * 100);
+            state.stats.coverage = Math.min(95, 60 + Math.floor(testCases.length * 5));
+            state.stats.edgeCases = warningCount;
+            updateStats();
+        }
+
+        // Escape HTML for display
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            elements.toastMessage.textContent = message;
+            elements.toast.className = 'toast ' + type;
+            elements.toast.classList.add('show');
+            
+            setTimeout(() => {
+                elements.toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Event Listeners
+        elements.generateBtn.addEventListener('click', () => {
+            const code = elements.codeInput.value.trim();
+            
+            if (!code) {
+                showToast('Please enter some code first', 'error');
+                return;
+            }
+            
+            state.isGenerating = true;
+            elements.generateBtn.innerHTML = '<div class="loading"></div> Generating...';
+            elements.generateBtn.disabled = true;
+            
+            // Simulate AI processing time
+            setTimeout(() => {
+                const tests = generateTests(code, state.currentLanguage);
+                displayTests(tests);
+                
+                state.isGenerating = false;
+                elements.generateBtn.innerHTML = '<span>⚡</span> Generate Tests';
+                elements.generateBtn.disabled = false;
+                
+                showToast(`Generated ${tests.length} test cases!`);
+            }, 1500);
+        });
+
+        elements.analyzeBtn.addEventListener('click', () => {
+            const code = elements.codeInput.value.trim();
+            if (!code) {
+                showToast('Please enter some code first', 'error');
+                return;
+            }
+            
+            showToast('Code analysis complete!');
+        });
+
+        elements.exampleBtn.addEventListener('click', () => {
+            elements.codeInput.value = examples[state.currentLanguage];
+            showToast('Example code loaded!');
+        });
+
+        elements.copyBtn.addEventListener('click', () => {
+            const testOutput = elements.testOutput.textContent;
+            navigator.clipboard.writeText(testOutput).then(() => {
+                showToast('Tests copied to clipboard!');
+            });
+        });
+
+        elements.downloadBtn.addEventListener('click', () => {
+            const code = elements.codeInput.value;
+            const blob = new Blob([code], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `test-${state.currentLanguage}-${Date.now()}.test.js`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Test file downloaded!');
+        });
+
+        elements.importBtn.addEventListener('click', () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.js,.ts,.py,.java,.cs';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        elements.codeInput.value = e.target.result;
+                        showToast('File imported successfully!');
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        });
+
+        // Language selector
+        elements.langBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                elements.langBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.currentLanguage = btn.dataset.lang;
+                
+                // Update placeholder based on language
+                const placeholders = {
+                    javascript: '// Paste your JavaScript code here...',
+                    python: '# Paste your Python code here...',
+                    typescript: '// Paste your TypeScript code here...',
+                    java: '// Paste your Java code here...',
+                    csharp: '// Paste your C# code here...'
+                };
+                
+                if (!elements.codeInput.value.trim()) {
+                    elements.codeInput.placeholder = placeholders[state.currentLanguage];
+                }
+                
+                showToast(`Switched to ${btn.textContent}`);
+            });
+        });
+
+        // Initialize
+        updateStats();
+    </script>
+</body>
+</html>
